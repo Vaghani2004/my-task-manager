@@ -17,9 +17,12 @@ class TaskController extends Controller
     {
         $query = Task::query()
             ->with('category')
+            ->withCount([
+                'subtasks',
+                'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+            ])
             ->forUser($request->user()->id);
 
-        // Search by title (and description)
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
@@ -27,7 +30,6 @@ class TaskController extends Controller
             });
         }
 
-        // Section filters: today, upcoming, overdue, completed
         $section = $request->query('section');
         match ($section) {
             'today' => $query->dueToday(),
@@ -37,7 +39,6 @@ class TaskController extends Controller
             default => null,
         };
 
-        // Explicit field filters
         if ($status = $request->query('status')) {
             if (in_array($status, Task::STATUSES, true)) {
                 $query->where('status', $status);
@@ -58,7 +59,6 @@ class TaskController extends Controller
             $query->whereDate('due_date', $dueDate);
         }
 
-        // Sorting: newest, oldest, due_date (asc), due_date_desc
         $sort = $request->query('sort', 'newest');
         match ($sort) {
             'oldest' => $query->orderBy('created_at', 'asc'),
@@ -92,7 +92,10 @@ class TaskController extends Controller
             'completed_at' => $status === 'completed' ? now() : null,
         ]);
 
-        $task->load('category');
+        $task->load(['category', 'subtasks'])->loadCount([
+            'subtasks',
+            'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+        ]);
 
         return response()->json([
             'message' => 'Task created successfully.',
@@ -108,7 +111,10 @@ class TaskController extends Controller
             'You are not authorized to view this task.'
         );
 
-        $task->load('category');
+        $task->load(['category', 'subtasks'])->loadCount([
+            'subtasks',
+            'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+        ]);
 
         return response()->json([
             'data' => new TaskResource($task),
@@ -132,7 +138,10 @@ class TaskController extends Controller
         }
 
         $task->update($data);
-        $task->load('category');
+        $task->load(['category', 'subtasks'])->loadCount([
+            'subtasks',
+            'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+        ]);
 
         return response()->json([
             'message' => 'Task updated successfully.',

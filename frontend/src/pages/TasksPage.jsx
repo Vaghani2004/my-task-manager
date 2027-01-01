@@ -31,7 +31,6 @@ export default function TasksPage({ section = 'all' }) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters & Sorting
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -41,14 +40,12 @@ export default function TasksPage({ section = 'all' }) {
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
 
-  // Modals
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [viewingTask, setViewingTask] = useState(null);
   const [deletingTask, setDeletingTask] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Open Add Task modal when topbar "+ Add Task" navigates to /tasks?new=1
   useEffect(() => {
     if (searchParams.get('new') === '1') {
       setEditingTask(null);
@@ -59,7 +56,6 @@ export default function TasksPage({ section = 'all' }) {
     }
   }, [searchParams, setSearchParams]);
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -68,12 +64,10 @@ export default function TasksPage({ section = 'all' }) {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Reset pagination when route section changes
   useEffect(() => {
     setPage(1);
   }, [activeSection]);
 
-  // Load categories once
   useEffect(() => {
     categoryService
       .getCategories()
@@ -161,7 +155,6 @@ export default function TasksPage({ section = 'all' }) {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -183,7 +176,6 @@ export default function TasksPage({ section = 'all' }) {
         </button>
       </div>
 
-      {/* Search & Filters */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative sm:col-span-2">
@@ -307,7 +299,6 @@ export default function TasksPage({ section = 'all' }) {
         </div>
       </div>
 
-      {/* Task List */}
       {loading ? (
         <LoadingSpinner label="Loading tasks..." />
       ) : tasks.length === 0 ? (
@@ -342,7 +333,6 @@ export default function TasksPage({ section = 'all' }) {
 
       <Pagination meta={meta} onPageChange={setPage} />
 
-      {/* Modals */}
       <TaskFormModal
         open={formOpen}
         task={editingTask}
@@ -355,6 +345,7 @@ export default function TasksPage({ section = 'all' }) {
         task={viewingTask}
         onClose={() => setViewingTask(null)}
         onToggleComplete={handleToggleComplete}
+        onTaskUpdated={fetchTasks}
         onEdit={(t) => {
           setViewingTask(null);
           setEditingTask(t);

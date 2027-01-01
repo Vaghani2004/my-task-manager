@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, Circle, Clock, Eye, Folder, Pencil, Trash2 } from 'lucide-react';
+import { Calendar, CheckCircle2, Circle, Clock, Eye, Folder, ListChecks, Pencil, Trash2 } from 'lucide-react';
 
 const PRIORITY_STYLES = {
   low: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
@@ -69,6 +69,26 @@ export default function TaskCard({ task, onToggleComplete, onView, onEdit, onDel
             <p className="mt-1.5 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">
               {task.description}
             </p>
+          )}
+
+          {task.subtasks_total > 0 && (
+            <div className="mt-2.5 max-w-xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1 font-medium">
+                  <ListChecks className="h-3.5 w-3.5 text-indigo-500" />
+                  Subtasks: {task.subtasks_completed}/{task.subtasks_total}
+                </span>
+                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  {task.subtask_progress}%
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <div
+                  className="h-full rounded-full bg-indigo-600 transition-all dark:bg-indigo-500"
+                  style={{ width: `${task.subtask_progress}%` }}
+                />
+              </div>
+            </div>
           )}
 
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">

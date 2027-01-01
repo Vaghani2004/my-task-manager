@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class Task extends Model
@@ -16,11 +17,6 @@ class Task extends Model
 
     public const STATUSES = ['pending', 'in_progress', 'completed'];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'user_id',
         'category_id',
@@ -33,11 +29,6 @@ class Task extends Model
         'completed_at',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -46,33 +37,28 @@ class Task extends Model
         ];
     }
 
-    /**
-     * The user who owns this task.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * The category assigned to this task.
-     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Scope tasks to a specific user.
-     */
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(Subtask::class)
+            ->orderBy('position')
+            ->orderBy('id');
+    }
+
     public function scopeForUser(Builder $query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
     }
 
-    /**
-     * Scope tasks that are overdue (past due date and not completed).
-     */
     public function scopeOverdue(Builder $query): Builder
     {
         return $query->where('status', '!=', 'completed')
@@ -80,18 +66,12 @@ class Task extends Model
             ->whereDate('due_date', '<', Carbon::today()->toDateString());
     }
 
-    /**
-     * Scope tasks due today.
-     */
     public function scopeDueToday(Builder $query): Builder
     {
         return $query->whereNotNull('due_date')
             ->whereDate('due_date', Carbon::today()->toDateString());
     }
 
-    /**
-     * Scope upcoming tasks (due after today and not completed).
-     */
     public function scopeUpcoming(Builder $query): Builder
     {
         return $query->where('status', '!=', 'completed')

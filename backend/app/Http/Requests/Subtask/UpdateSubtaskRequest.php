@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\Requests\Subtask;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateSubtaskRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'title' => ['sometimes', 'required', 'string', 'min:1', 'max:255'],
+            'is_completed' => ['sometimes', 'boolean'],
+            'position' => ['sometimes', 'integer', 'min:0'],
+        ];
+    }
+}

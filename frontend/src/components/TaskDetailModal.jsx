@@ -1,4 +1,5 @@
 import { Calendar, CheckCircle2, Clock, Folder, Pencil, Trash2, X } from 'lucide-react';
+import SubtaskChecklist from './SubtaskChecklist';
 
 const PRIORITY_STYLES = {
   low: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
@@ -13,13 +14,20 @@ const STATUS_LABELS = {
   completed: 'Completed',
 };
 
-export default function TaskDetailModal({ task, onClose, onEdit, onDelete, onToggleComplete }) {
+export default function TaskDetailModal({
+  task,
+  onClose,
+  onEdit,
+  onDelete,
+  onToggleComplete,
+  onTaskUpdated,
+}) {
   if (!task) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -71,6 +79,13 @@ export default function TaskDetailModal({ task, onClose, onEdit, onDelete, onTog
             </div>
           )}
         </div>
+
+        <SubtaskChecklist
+          taskId={task.id}
+          onProgressChange={() => {
+            if (onTaskUpdated) onTaskUpdated();
+          }}
+        />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
           <button

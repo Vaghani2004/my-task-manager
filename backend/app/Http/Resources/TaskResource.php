@@ -14,6 +14,20 @@ class TaskResource extends JsonResource
             && $this->due_date !== null
             && $this->due_date->lt(Carbon::today());
 
+        $subtasksTotal = isset($this->subtasks_count)
+            ? (int) $this->subtasks_count
+            : ($this->relationLoaded('subtasks') ? $this->subtasks->count() : 0);
+
+        $subtasksCompleted = isset($this->completed_subtasks_count)
+            ? (int) $this->completed_subtasks_count
+            : ($this->relationLoaded('subtasks')
+                ? $this->subtasks->where('is_completed', true)->count()
+                : 0);
+
+        $subtaskProgress = $subtasksTotal > 0
+            ? (int) round(($subtasksCompleted / $subtasksTotal) * 100)
+            : 0;
+
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
@@ -26,6 +40,10 @@ class TaskResource extends JsonResource
             'due_date' => $this->due_date?->format('Y-m-d'),
             'due_time' => $this->due_time ? substr($this->due_time, 0, 5) : null,
             'is_overdue' => $isOverdue,
+            'subtasks_total' => $subtasksTotal,
+            'subtasks_completed' => $subtasksCompleted,
+            'subtask_progress' => $subtaskProgress,
+            'subtasks' => SubtaskResource::collection($this->whenLoaded('subtasks')),
             'completed_at' => $this->completed_at?->toISOString(),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
