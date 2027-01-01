@@ -22,8 +22,9 @@ COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache \
+    && sed -i 's/\r$//' docker/entrypoint.sh \
     && chmod +x docker/entrypoint.sh
 
 EXPOSE 80
 
-ENTRYPOINT ["./docker/entrypoint.sh"]
+ENTRYPOINT ["bash", "./docker/entrypoint.sh"]
