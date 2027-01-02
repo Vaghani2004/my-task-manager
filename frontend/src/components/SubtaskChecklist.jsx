@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Check, CheckSquare, Loader2, Pencil, Plus, Square, Trash2, X } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { subtaskService } from '../services/subtaskService';
-import { getApiErrorMessage } from '../services/api';
+import { useEffect, useState } from "react";
+import {
+  Check,
+  CheckSquare,
+  Loader2,
+  Pencil,
+  Plus,
+  Square,
+  Trash2,
+  X,
+} from "lucide-react";
+import toast from "react-hot-toast";
+import { subtaskService } from "../services/subtaskService";
+import { getApiErrorMessage } from "../services/api";
 
 export default function SubtaskChecklist({ taskId, onProgressChange }) {
   const [subtasks, setSubtasks] = useState([]);
@@ -12,11 +21,11 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
     subtask_progress: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [newTitle, setNewTitle] = useState('');
+  const [newTitle, setNewTitle] = useState("");
   const [adding, setAdding] = useState(false);
 
   const [editingId, setEditingId] = useState(null);
-  const [editingTitle, setEditingTitle] = useState('');
+  const [editingTitle, setEditingTitle] = useState("");
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
@@ -32,7 +41,8 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
         }
       })
       .catch((error) => {
-        if (active) toast.error(getApiErrorMessage(error, 'Failed to load subtasks.'));
+        if (active)
+          toast.error(getApiErrorMessage(error, "Failed to load subtasks."));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -58,13 +68,15 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
 
     setAdding(true);
     try {
-      const res = await subtaskService.createSubtask(taskId, { title: trimmed });
+      const res = await subtaskService.createSubtask(taskId, {
+        title: trimmed,
+      });
       setSubtasks((prev) => [...prev, res.data]);
       syncProgress(res.progress);
-      setNewTitle('');
-      toast.success('Subtask added');
+      setNewTitle("");
+      toast.success("Subtask added");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to add subtask.'));
+      toast.error(getApiErrorMessage(error, "Failed to add subtask."));
     } finally {
       setAdding(false);
     }
@@ -76,10 +88,12 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
       const res = await subtaskService.updateSubtask(taskId, subtask.id, {
         is_completed: !subtask.is_completed,
       });
-      setSubtasks((prev) => prev.map((item) => (item.id === subtask.id ? res.data : item)));
+      setSubtasks((prev) =>
+        prev.map((item) => (item.id === subtask.id ? res.data : item)),
+      );
       syncProgress(res.progress);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to update subtask.'));
+      toast.error(getApiErrorMessage(error, "Failed to update subtask."));
     } finally {
       setBusyId(null);
     }
@@ -93,20 +107,24 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
   const handleSaveEdit = async (subtaskId) => {
     const trimmed = editingTitle.trim();
     if (!trimmed) {
-      toast.error('Subtask title cannot be empty.');
+      toast.error("Subtask title cannot be empty.");
       return;
     }
 
     setBusyId(subtaskId);
     try {
-      const res = await subtaskService.updateSubtask(taskId, subtaskId, { title: trimmed });
-      setSubtasks((prev) => prev.map((item) => (item.id === subtaskId ? res.data : item)));
+      const res = await subtaskService.updateSubtask(taskId, subtaskId, {
+        title: trimmed,
+      });
+      setSubtasks((prev) =>
+        prev.map((item) => (item.id === subtaskId ? res.data : item)),
+      );
       syncProgress(res.progress);
       setEditingId(null);
-      setEditingTitle('');
-      toast.success('Subtask updated');
+      setEditingTitle("");
+      toast.success("Subtask updated");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to rename subtask.'));
+      toast.error(getApiErrorMessage(error, "Failed to rename subtask."));
     } finally {
       setBusyId(null);
     }
@@ -118,9 +136,9 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
       const res = await subtaskService.deleteSubtask(taskId, subtaskId);
       setSubtasks((prev) => prev.filter((item) => item.id !== subtaskId));
       syncProgress(res.progress);
-      toast.success('Subtask deleted');
+      toast.success("Subtask deleted");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to delete subtask.'));
+      toast.error(getApiErrorMessage(error, "Failed to delete subtask."));
     } finally {
       setBusyId(null);
     }
@@ -133,7 +151,8 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
           Subtasks Checklist
         </h3>
         <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-          {progress.subtasks_completed}/{progress.subtasks_total} completed ({progress.subtask_progress}%)
+          {progress.subtasks_completed}/{progress.subtasks_total} completed (
+          {progress.subtask_progress}%)
         </span>
       </div>
 
@@ -144,22 +163,25 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
         />
       </div>
 
-      <form onSubmit={handleAdd} className="mt-3 flex items-center gap-2">
+      <form
+        onSubmit={handleAdd}
+        className="mb-3 mt-3 flex w-full items-center gap-2"
+      >
         <input
           type="text"
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="Add a subtask (e.g., Complete Backend)..."
+          placeholder="Add a subtask..."
           maxLength={255}
-          className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="min-w-0 w-full flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         />
         <button
           type="submit"
           disabled={adding || !newTitle.trim()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
         >
-          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-          <span>Add</span>
+          <Plus className="h-3.5 w-3.5" />
+          Add
         </button>
       </form>
 
@@ -203,8 +225,8 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
                       value={editingTitle}
                       onChange={(e) => setEditingTitle(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter') handleSaveEdit(subtask.id);
-                        if (e.key === 'Escape') setEditingId(null);
+                        if (e.key === "Enter") handleSaveEdit(subtask.id);
+                        if (e.key === "Escape") setEditingId(null);
                       }}
                       autoFocus
                       className="w-full rounded-lg border border-indigo-400 bg-white px-2 py-1 text-sm text-slate-900 outline-none dark:bg-slate-800 dark:text-white"
@@ -213,8 +235,8 @@ export default function SubtaskChecklist({ taskId, onProgressChange }) {
                     <span
                       className={`truncate text-sm ${
                         subtask.is_completed
-                          ? 'text-slate-400 line-through dark:text-slate-500'
-                          : 'text-slate-800 dark:text-slate-200'
+                          ? "text-slate-400 line-through dark:text-slate-500"
+                          : "text-slate-800 dark:text-slate-200"
                       }`}
                     >
                       {subtask.title}
