@@ -16,17 +16,19 @@ class TaskController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Task::query()
-            ->with('category')
+            ->with(['category', 'tags'])
             ->withCount([
                 'subtasks',
                 'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+                'attachments',
             ])
             ->forUser($request->user()->id);
 
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('tags', fn($tq) => $tq->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -53,6 +55,10 @@ class TaskController extends Controller
 
         if ($categoryId = $request->query('category_id')) {
             $query->where('category_id', (int) $categoryId);
+        }
+
+        if ($tagId = $request->query('tag_id')) {
+            $query->whereHas('tags', fn($tq) => $tq->where('tags.id', (int) $tagId));
         }
 
         if ($dueDate = $request->query('due_date')) {
@@ -92,9 +98,10 @@ class TaskController extends Controller
             'completed_at' => $status === 'completed' ? now() : null,
         ]);
 
-        $task->load(['category', 'subtasks'])->loadCount([
+        $task->load(['category', 'subtasks', 'tags'])->loadCount([
             'subtasks',
             'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+            'attachments',
         ]);
 
         return response()->json([
@@ -111,9 +118,10 @@ class TaskController extends Controller
             'You are not authorized to view this task.'
         );
 
-        $task->load(['category', 'subtasks'])->loadCount([
+        $task->load(['category', 'subtasks', 'tags'])->loadCount([
             'subtasks',
             'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+            'attachments',
         ]);
 
         return response()->json([
@@ -138,9 +146,11 @@ class TaskController extends Controller
         }
 
         $task->update($data);
-        $task->load(['category', 'subtasks'])->loadCount([
+
+        $task->load(['category', 'subtasks', 'tags'])->loadCount([
             'subtasks',
             'subtasks as completed_subtasks_count' => fn($q) => $q->where('is_completed', true),
+            'attachments',
         ]);
 
         return response()->json([

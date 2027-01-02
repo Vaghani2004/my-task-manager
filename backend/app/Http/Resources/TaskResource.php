@@ -44,6 +44,10 @@ class TaskResource extends JsonResource
             'subtasks_completed' => $subtasksCompleted,
             'subtask_progress' => $subtaskProgress,
             'subtasks' => SubtaskResource::collection($this->whenLoaded('subtasks')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
+            'attachments_count' => isset($this->attachments_count)
+                ? (int) $this->attachments_count
+                : ($this->relationLoaded('attachments') ? $this->attachments->count() : 0),
             'completed_at' => $this->completed_at?->toISOString(),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
