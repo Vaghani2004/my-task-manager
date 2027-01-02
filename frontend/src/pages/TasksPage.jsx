@@ -4,6 +4,7 @@ import { FilterX, Plus, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { taskService } from '../services/taskService';
 import { categoryService } from '../services/categoryService';
+import { tagService } from '../services/tagService';
 import { getApiErrorMessage } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import TaskCard from '../components/TaskCard';
@@ -29,6 +30,7 @@ export default function TasksPage({ section = 'all' }) {
   const [tasks, setTasks] = useState([]);
   const [meta, setMeta] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [searchInput, setSearchInput] = useState('');
@@ -36,6 +38,7 @@ export default function TasksPage({ section = 'all' }) {
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [tagId, setTagId] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
@@ -69,10 +72,8 @@ export default function TasksPage({ section = 'all' }) {
   }, [activeSection]);
 
   useEffect(() => {
-    categoryService
-      .getCategories()
-      .then(setCategories)
-      .catch(() => {});
+    categoryService.getCategories().then(setCategories).catch(() => {});
+    tagService.getTags().then(setTags).catch(() => {});
   }, []);
 
   const fetchTasks = useCallback(async () => {
@@ -83,6 +84,7 @@ export default function TasksPage({ section = 'all' }) {
         status: activeSection === 'completed' ? 'completed' : status,
         priority,
         category_id: categoryId,
+        tag_id: tagId,
         due_date: dueDate,
         sort,
         page,
@@ -99,7 +101,7 @@ export default function TasksPage({ section = 'all' }) {
     } finally {
       setLoading(false);
     }
-  }, [activeSection, debouncedSearch, status, priority, categoryId, dueDate, sort, page]);
+  }, [activeSection, debouncedSearch, status, priority, categoryId, tagId, dueDate, sort, page]);
 
   useEffect(() => {
     fetchTasks();
@@ -139,6 +141,7 @@ export default function TasksPage({ section = 'all' }) {
     setStatus('');
     setPriority('');
     setCategoryId('');
+    setTagId('');
     setDueDate('');
     setSort('newest');
     setPage(1);
@@ -148,7 +151,7 @@ export default function TasksPage({ section = 'all' }) {
   };
 
   const hasActiveFilters = Boolean(
-    searchInput || status || priority || categoryId || dueDate || sort !== 'newest' || activeSection === 'overdue'
+    searchInput || status || priority || categoryId || tagId || dueDate || sort !== 'newest' || activeSection === 'overdue'
   );
 
   const heading = PAGE_HEADINGS[activeSection] || PAGE_HEADINGS.all;
@@ -184,7 +187,7 @@ export default function TasksPage({ section = 'all' }) {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search tasks by title..."
+              placeholder="Search tasks by title or tag..."
               className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
@@ -237,17 +240,19 @@ export default function TasksPage({ section = 'all' }) {
           </select>
 
           <select
-            value={sort}
+            value={tagId}
             onChange={(e) => {
-              setSort(e.target.value);
+              setTagId(e.target.value);
               setPage(1);
             }}
             className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           >
-            <option value="newest">Sort: Newest</option>
-            <option value="oldest">Sort: Oldest</option>
-            <option value="due_date">Sort: Due Date (Soonest)</option>
-            <option value="due_date_desc">Sort: Due Date (Latest)</option>
+            <option value="">All Tags</option>
+            {tags.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                #{tag.name}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -265,6 +270,21 @@ export default function TasksPage({ section = 'all' }) {
               }}
               className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
+
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >
+              <option value="newest">Sort: Newest</option>
+              <option value="oldest">Sort: Oldest</option>
+              <option value="due_date">Sort: Due Date (Soonest)</option>
+              <option value="due_date_desc">Sort: Due Date (Latest)</option>
+            </select>
+
             {section === 'all' && (
               <button
                 type="button"
@@ -345,7 +365,10 @@ export default function TasksPage({ section = 'all' }) {
         task={viewingTask}
         onClose={() => setViewingTask(null)}
         onToggleComplete={handleToggleComplete}
-        onTaskUpdated={fetchTasks}
+        onTaskUpdated={() => {
+          fetchTasks();
+          tagService.getTags().then(setTags).catch(() => {});
+        }}
         onEdit={(t) => {
           setViewingTask(null);
           setEditingTask(t);

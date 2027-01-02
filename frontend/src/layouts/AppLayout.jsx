@@ -13,6 +13,7 @@ import {
   Moon,
   Plus,
   Settings,
+  StickyNote,
   Sun,
   X,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/tasks/upcoming', label: 'Upcoming Tasks', icon: CalendarClock },
   { to: '/tasks/completed', label: 'Completed Tasks', icon: CheckCircle2 },
   { to: '/categories', label: 'Categories', icon: FolderKanban },
+  { to: '/notes', label: 'Notes', icon: StickyNote },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -67,7 +69,6 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
-      {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5 dark:border-slate-800">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
@@ -93,7 +94,6 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -135,7 +135,6 @@ export default function AppLayout() {
         </div>
       )}
 
-      {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:px-6">
           <div className="flex items-center gap-3">

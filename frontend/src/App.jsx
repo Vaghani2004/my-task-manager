@@ -10,6 +10,7 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import TasksPage from './pages/TasksPage';
 import CategoriesPage from './pages/CategoriesPage';
+import NotesPage from './pages/NotesPage';
 import SettingsPage from './pages/SettingsPage';
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
                 <Route path="/tasks/upcoming" element={<TasksPage section="upcoming" />} />
                 <Route path="/tasks/completed" element={<TasksPage section="completed" />} />
                 <Route path="/categories" element={<CategoriesPage />} />
+                <Route path="/notes" element={<NotesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>

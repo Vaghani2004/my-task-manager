@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, Circle, Clock, Eye, Folder, ListChecks, Pencil, Trash2 } from 'lucide-react';
+import { Calendar, CheckCircle2, Circle, Clock, Eye, Folder, ListChecks, Paperclip, Pencil, Trash2 } from 'lucide-react';
 
 const PRIORITY_STYLES = {
   low: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
@@ -71,12 +71,26 @@ export default function TaskCard({ task, onToggleComplete, onView, onEdit, onDel
             </p>
           )}
 
+          {task.tags?.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {task.tags.map((tag) => (
+                <span
+                  key={tag.id}
+                  className="rounded-full px-2 py-0.5 text-[11px] font-semibold text-white"
+                  style={{ backgroundColor: tag.color || '#6366f1' }}
+                >
+                  #{tag.name}
+                </span>
+              ))}
+            </div>
+          )}
+
           {task.subtasks_total > 0 && (
             <div className="mt-2.5 max-w-xs">
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span className="inline-flex items-center gap-1 font-medium">
                   <ListChecks className="h-3.5 w-3.5 text-indigo-500" />
-                  Subtasks: {task.subtasks_completed}/{task.subtasks_total}
+                  Subtasks : {task.subtasks_completed}/{task.subtasks_total}
                 </span>
                 <span className="font-semibold text-indigo-600 dark:text-indigo-400">
                   {task.subtask_progress}%
@@ -106,6 +120,12 @@ export default function TaskCard({ task, onToggleComplete, onView, onEdit, onDel
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" />
                 {task.due_time}
+              </span>
+            )}
+            {task.attachments_count > 0 && (
+              <span className="inline-flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400">
+                <Paperclip className="h-3.5 w-3.5" />
+                {task.attachments_count} {task.attachments_count === 1 ? 'file' : 'files'}
               </span>
             )}
           </div>
